@@ -101,6 +101,7 @@ public class ArcadeView extends View {
     private static final int SPECIAL_NONE = 0;
     private static final int SPECIAL_GRAVITY = 1;
     private static final int SPECIAL_PHANTOM = 2;
+    private static final int GRAVITY_PHANTOM_WAVE = 5;
     private static final long GRAVITY_STUN_MS = 260L;
     private static final long PHANTOM_RISE_MS = 1050L;
     private static final long PHANTOM_DISSOLVE_MS = 520L;
@@ -739,7 +740,8 @@ public class ArcadeView extends View {
             waveMoveMode = MOVE_CLASSIC;
         }
 
-        int pattern = (wave - 1) % 4;
+        boolean gravityPhantomSpecialWave = wave == GRAVITY_PHANTOM_WAVE;
+        int pattern = gravityPhantomSpecialWave ? 2 : (wave - 1) % 4;
         int cols = 8;
         float startX = 0.13f, stepX = 0.105f;
         float baseY = 0.21f, stepY = 0.088f;
@@ -764,7 +766,7 @@ public class ArcadeView extends View {
                     if (row == 3 && col % 2 == 0) hp = 2;
                 }
 
-                if (wave >= 5 && row == 3 && col % 3 == 1) hp = 2;
+                if (!gravityPhantomSpecialWave && wave >= 5 && row == 3 && col % 3 == 1) hp = 2;
 
                 if (include) {
                     float ex = startX + col * stepX;
@@ -780,9 +782,22 @@ public class ArcadeView extends View {
             }
         }
 
-        // Specialist enemies are introduced from wave 4. Teleporters remain,
-        // while Gravity and Phantom enemies take the place of the old laser chargers.
-        if (wave >= 4) {
+        // Wave 5 is the dedicated Gravity + Phantom special wave:
+        // Gravity enemies occupy the top half and independently phasing Phantoms the bottom.
+        if (gravityPhantomSpecialWave) {
+            long phantomStart = SystemClock.uptimeMillis();
+            for (Enemy e : enemies) {
+                if (e.row < 2) {
+                    e.specialType = SPECIAL_GRAVITY;
+                } else {
+                    e.specialType = SPECIAL_PHANTOM;
+                    // Different start offsets prevent the Phantom rows phasing together.
+                    e.phantomCycleAt = phantomStart - random.nextInt((int) PHANTOM_CYCLE_MS);
+                }
+            }
+        } else if (wave >= 4) {
+            // Specialist enemies are introduced from wave 4. Teleporters remain,
+            // while Gravity and Phantom enemies take the place of the old laser chargers.
             ArrayList<Enemy> candidates = new ArrayList<>();
             for (Enemy e : enemies) if (!e.isBoss) candidates.add(e);
             Collections.shuffle(candidates, random);
@@ -2173,7 +2188,7 @@ public class ArcadeView extends View {
     }
 
     private String waveSelectorValue(int focus) {
-        if (focus == 0) return "WAVE " + selectedTestWave;
+        if (focus == 0) return selectedTestWave == GRAVITY_PHANTOM_WAVE ? "GRAVITY + PHANTOM" : "WAVE " + selectedTestWave;
         if (focus == 1) return DIFF_LABELS[selectedTestDifficulty].toUpperCase();
         if (focus == 2) return testCollectablesEnabled ? "ON" : "OFF";
         if (focus == 3) {
@@ -2212,7 +2227,7 @@ public class ArcadeView extends View {
             for (int slot = 0; slot < visible; slot++) {
                 int i = selectorScrollOffset + slot;
                 String label;
-                if (selectorFocus == 0) label = "WAVE " + (i + 1) + ((i + 1) % 4 == 0 ? " BOSS" : "");
+                if (selectorFocus == 0) label = (i + 1) == GRAVITY_PHANTOM_WAVE ? "GRAVITY + PHANTOM" : "WAVE " + (i + 1) + ((i + 1) % 4 == 0 ? " BOSS" : "");
                 else if (selectorFocus == 1) label = DIFF_LABELS[i].toUpperCase();
                 else if (selectorFocus == 2) label = i == 1 ? "ON" : "OFF";
                 else label = TEST_WAVE_PATTERN_NAMES[i];
@@ -2909,6 +2924,8 @@ public class ArcadeView extends View {
         }
         if (now < megaLaserUntil && now >= nextLaserTickAt) {
             nextLaserTickAt = now + 260L;
+            hitBonusBoneAt(playerX, BONE_TOP_Y, .075f, .95f, now);
+            hitBonusMouseAt(playerX, MOUSE_TOP_Y, .075f, .95f, now);
             Iterator<Enemy> laserHits = enemies.iterator();
             while (laserHits.hasNext()) {
                 Enemy target = laserHits.next();
@@ -3451,7 +3468,11 @@ public class ArcadeView extends View {
                 lightningFlashUntil = Math.max(lightningFlashUntil, now + 110L);
                 triggerShake(now, 0.42f);
                 Enemy target = strike.target;
-                if (target != null && !isSpecialEnemyAnimating(target)
+                if (strike.bonusType == 1) {
+                    hitBonusBoneAt(boneX, boneY, .001f, .001f, now);
+                } else if (strike.bonusType == 2) {
+                    hitBonusMouseAt(mouseX, mouseY, .001f, .001f, now);
+                } else if (target != null && !isSpecialEnemyAnimating(target)
                         && enemies.contains(target) && target.specialType == SPECIAL_GRAVITY) {
                     beginGravityFall(target, now);
                 } else if (target != null && !isSpecialEnemyAnimating(target)
@@ -3479,6 +3500,7 @@ public class ArcadeView extends View {
 
         float radiusX = 0.145f;
         float radiusY = 0.165f;
+        hitBonusCollectablesInBlast(cx, cy, radiusX, Math.max(radiusY, .36f), now);
         Iterator<Shot> enemyBulletClear = dogShots.iterator();
         while (enemyBulletClear.hasNext()) {
             Shot bullet = enemyBulletClear.next();
@@ -4043,7 +4065,7 @@ public class ArcadeView extends View {
                         fireDobermanAttackShot(e, now);
                         e.bossAttackShotsLeft--;
                         e.bossAttackIndex++;
-                        e.bossAttackNextAt = now + (e.bossAttackMode == 1 ? 70L : 220L);
+                        e.bossAttackNextAt = now + (e.bossAttackMode == 1 ? 260L : 520L);
                     }
                     if (e.bossBeamCharging && now - e.bossBeamChargeAt >= BOSS_BEAM_CHARGE_MS) {
                         e.bossBeamCharging = false;
@@ -4185,7 +4207,8 @@ public class ArcadeView extends View {
     private boolean isPhantomVulnerable(Enemy e, long now) {
         if (e.specialType != SPECIAL_PHANTOM || e.phantomDying) return true;
         long elapsed = Math.floorMod(now - e.phantomCycleAt, PHANTOM_CYCLE_MS);
-        return elapsed < 2500L || elapsed >= 3500L;
+        // Phantoms are vulnerable only while fully visible, never during either fade.
+        return elapsed < 2000L;
     }
 
     private int phantomVisibilityAlpha(Enemy e, long now) {
@@ -4631,7 +4654,7 @@ public class ArcadeView extends View {
         int cycle = (int) (elapsed / ROTTWEILER_SLAM_CYCLE_MS);
         long cycleAge = elapsed % ROTTWEILER_SLAM_CYCLE_MS;
         if (cycleAge >= ROTTWEILER_SLAM_IMPACT_AT
-                && cycleAge < ROTTWEILER_SLAM_IMPACT_AT + 115L
+                && cycleAge < ROTTWEILER_SLAM_IMPACT_AT + 260L
                 && e.rottweilerSlamCycle != cycle) {
             e.rottweilerSlamCycle = cycle;
             float power = e.hp / (float) Math.max(1, e.maxHp) < .35f ? 2.15f : 1.72f;
@@ -4675,6 +4698,18 @@ public class ArcadeView extends View {
                 dropNormalBonusBoneReward(hitX, hitY, now);
                 boneX = -1f;
                 lastBone = now;
+            }
+            if (mouseX >= 0f && Math.abs(mouseX - e.x) < .43f
+                    && Math.abs(mouseY - (e.y + .025f)) < .14f) {
+                float hitX = mouseX;
+                float hitY = mouseY;
+                addBlast(hitX, hitY, mint, true, now);
+                spawnBossSparks(hitX, hitY, 18, now, mint);
+                parachuteCats.add(new ParachuteCat(hitX, hitY));
+                addPopup(hitX, hitY - .02f, "PARACHUTE CAT!", mint);
+                playSound(PRIO_NOTE, SND_BONE_APPEAR);
+                mouseX = -1f;
+                lastMouse = now;
             }
         }
     }
@@ -5097,7 +5132,7 @@ public class ArcadeView extends View {
         p.setTextSize(Math.max(22f, h * 0.052f));
         c.drawText("PAUSED", cx, cy - h * 0.205f, p);
         if (testRun) {
-            String[] labels = {"RESUME", "TEST ITEMS", "RESTART\nWAVE", "PLAY END\nSCENE", "EXIT TEST"};
+            String[] labels = {"RESUME", "TEST ITEMS", wave == GRAVITY_PHANTOM_WAVE ? "RESTART\nGRAVITY + PHANTOM" : "RESTART\nWAVE", "PLAY END\nSCENE", "EXIT TEST"};
             for (int i = 0; i < labels.length; i++) drawPauseTestTile(c, w, h, i, i == pauseCursor, labels[i]);
             p.setColor(mint);
             p.setTextSize(Math.max(11f, h * 0.018f));
@@ -5286,11 +5321,13 @@ public class ArcadeView extends View {
         int alpha = (t < 0.2f) ? (int) (255 * (t / 0.2f))
                 : (t > 0.75f) ? (int) (255 * ((1f - t) / 0.25f)) : 255;
         boolean isBossWave = (wave >= 4 && wave % 4 == 0);
+        boolean isGravityPhantomWave = wave == GRAVITY_PHANTOM_WAVE;
         String name = isBossWave ? "ALPHA HOUND BOSS WAVE!"
+                : isGravityPhantomWave ? "GRAVITY & PHANTOM INVASION!"
                 : WAVE_NAMES[(wave - 1) % WAVE_NAMES.length];
         p.setTextAlign(Paint.Align.CENTER);
         p.setTypeface(condensedBold);
-        p.setColor(withAlpha(isBossWave ? coral : gold, alpha));
+        p.setColor(withAlpha(isBossWave ? coral : isGravityPhantomWave ? Color.rgb(175, 125, 255) : gold, alpha));
         p.setTextSize(Math.max(20f, h * 0.048f));
         c.drawText("WAVE " + wave, w * 0.5f, h * 0.54f, p);
         p.setColor(withAlpha(white, alpha));
@@ -5487,14 +5524,14 @@ public class ArcadeView extends View {
         float lift = slamAge < 0f ? 0f
                 : slamAge < 1050f ? smoothStep(slamAge / 1050f)
                 : slamAge < ROTTWEILER_SLAM_IMPACT_AT ? 1f
-                : slamAge < ROTTWEILER_SLAM_IMPACT_AT + 130f
-                ? 1f - smoothStep((slamAge - ROTTWEILER_SLAM_IMPACT_AT) / 130f) * 1.18f
+                : slamAge < ROTTWEILER_SLAM_IMPACT_AT + 195f
+                ? 1f - smoothStep((slamAge - ROTTWEILER_SLAM_IMPACT_AT) / 195f) * 1.18f
                 : slamAge < ROTTWEILER_SLAM_IMPACT_AT + 560f
-                ? -.18f * (1f - smoothStep((slamAge - ROTTWEILER_SLAM_IMPACT_AT - 130f) / 430f))
+                ? -.30f * (1f - smoothStep((slamAge - ROTTWEILER_SLAM_IMPACT_AT - 195f) / 365f))
                 : 0f;
         float slamDrop = slamAge >= ROTTWEILER_SLAM_IMPACT_AT
-                && slamAge < ROTTWEILER_SLAM_IMPACT_AT + 180f
-                ? (float) Math.sin(Math.PI * (slamAge - ROTTWEILER_SLAM_IMPACT_AT) / 180f) : 0f;
+                && slamAge < ROTTWEILER_SLAM_IMPACT_AT + 270f
+                ? (float) Math.sin(Math.PI * (slamAge - ROTTWEILER_SLAM_IMPACT_AT) / 270f) : 0f;
 
         drawRottweilerPauldrons(c, x, y, s, anim, lift, slamDrop, enraged);
         drawRottweilerImpactRing(c, x, y, s, slamAge, now);
@@ -5523,8 +5560,8 @@ public class ArcadeView extends View {
     private void drawRottweilerPauldrons(Canvas c, float x, float y, float s,
                                          float anim, float lift, float slamDrop, boolean enraged) {
         float settle = Math.max(0f, -lift) * .42f * s;
-        float plateOffset = -s * .43f * lift + s * .66f * slamDrop + settle;
-        float telescope = -lift * .16f * s + slamDrop * .22f * s;
+        float plateOffset = -s * .43f * lift + s * .92f * slamDrop + settle;
+        float telescope = -lift * .16f * s + slamDrop * .30f * s;
         float swing = anim * (enraged ? 5.2f : 3.4f) + slamDrop * 5.5f;
         for (int side = -1; side <= 1; side += 2) {
             c.save();
@@ -6467,12 +6504,12 @@ public class ArcadeView extends View {
             if (slamAge >= 0f && slamAge < ROTTWEILER_SLAM_IMPACT_AT) {
                 rottweilerSlamLift = .34f * s * smoothStep(slamAge / 1050f);
             } else if (slamAge >= ROTTWEILER_SLAM_IMPACT_AT
-                    && slamAge < ROTTWEILER_SLAM_IMPACT_AT + 145f) {
-                float impact = (float) Math.sin(Math.PI * (slamAge - ROTTWEILER_SLAM_IMPACT_AT) / 145f);
+                    && slamAge < ROTTWEILER_SLAM_IMPACT_AT + 195f) {
+                float impact = (float) Math.sin(Math.PI * (slamAge - ROTTWEILER_SLAM_IMPACT_AT) / 195f);
                 rottweilerSlamLift = -.12f * s * impact;
-            } else if (slamAge >= ROTTWEILER_SLAM_IMPACT_AT + 145f
+            } else if (slamAge >= ROTTWEILER_SLAM_IMPACT_AT + 195f
                     && slamAge < ROTTWEILER_SLAM_IMPACT_AT + 560f) {
-                float settle = (slamAge - ROTTWEILER_SLAM_IMPACT_AT - 145f) / 415f;
+                float settle = (slamAge - ROTTWEILER_SLAM_IMPACT_AT - 195f) / 365f;
                 rottweilerSlamLift = .025f * s * (1f - settle) * (float) Math.sin(settle * Math.PI * 3f);
             }
         }
@@ -7587,6 +7624,55 @@ public class ArcadeView extends View {
         }
     }
 
+    /** A weapon hit on the flying bonus bone creates its normal reward drop. */
+    private boolean hitBonusBoneAt(float x, float y, float radiusX, float radiusY, long now) {
+        if (boneX < 0f || Math.abs(x - boneX) >= radiusX || Math.abs(y - boneY) >= radiusY) {
+            return false;
+        }
+        float hitX = boneX;
+        float hitY = boneY;
+        addBlast(hitX, hitY, gold, false, now);
+        dropNormalBonusBoneReward(hitX, hitY, now);
+        boneX = -1f;
+        lastBone = now;
+        return true;
+    }
+
+    /** A weapon hit on the flying mouse releases the same parachute-cat reward as a bullet. */
+    private boolean hitBonusMouseAt(float x, float y, float radiusX, float radiusY, long now) {
+        if (mouseX < 0f || Math.abs(x - mouseX) >= radiusX || Math.abs(y - mouseY) >= radiusY) {
+            return false;
+        }
+        float hitX = mouseX;
+        float hitY = mouseY;
+        addBlast(hitX, hitY, mint, false, now);
+        parachuteCats.add(new ParachuteCat(hitX, hitY));
+        addPopup(hitX, hitY - 0.02f, "PARACHUTE CAT!", mint);
+        playSound(PRIO_NOTE, SND_BONE_APPEAR);
+        mouseX = -1f;
+        lastMouse = now;
+        return true;
+    }
+
+    /** Area weapons can collect either flying bonus when it lies inside the blast. */
+    private void hitBonusCollectablesInBlast(float cx, float cy, float radiusX,
+                                             float radiusY, long now) {
+        if (boneX >= 0f) {
+            float dx = (boneX - cx) / radiusX;
+            float dy = (boneY - cy) / radiusY;
+            if (dx * dx + dy * dy <= 1f) {
+                hitBonusBoneAt(boneX, boneY, .001f, .001f, now);
+            }
+        }
+        if (mouseX >= 0f) {
+            float dx = (mouseX - cx) / radiusX;
+            float dy = (mouseY - cy) / radiusY;
+            if (dx * dx + dy * dy <= 1f) {
+                hitBonusMouseAt(mouseX, mouseY, .001f, .001f, now);
+            }
+        }
+    }
+
     private void updateInfernoShots(long now, float dt) {
         if (now < infernoUntil && now >= nextInfernoShotAt && !charlieDown(now)) {
             nextInfernoShotAt = now + INFERNO_SHOT_INTERVAL_MS;
@@ -7602,6 +7688,11 @@ public class ArcadeView extends View {
             flame.x += flame.vx * dt;
             flame.y += flame.vy * dt;
             if (flame.y < .075f || flame.x < -.04f || flame.x > 1.04f) {
+                it.remove();
+                continue;
+            }
+            if (hitBonusBoneAt(flame.x, flame.y, .036f, .034f, now)
+                    || hitBonusMouseAt(flame.x, flame.y, .038f, .036f, now)) {
                 it.remove();
                 continue;
             }
@@ -7802,10 +7893,20 @@ public class ArcadeView extends View {
             for (Enemy enemy : enemies) if (!enemy.isBoss) targets.add(enemy);
             Collections.shuffle(targets, random);
             int count = Math.min(8, targets.size());
+            int strikeIndex = 0;
             for (int i = 0; i < count; i++) {
                 Enemy target = targets.get(i);
-                lightningStrikes.add(new LightningStrike(target, now + 180L + i * 95L,
+                lightningStrikes.add(new LightningStrike(target, now + 180L + strikeIndex * 95L,
                         random.nextFloat() * 10000f));
+                strikeIndex++;
+            }
+            if (boneX >= 0f) {
+                lightningStrikes.add(new LightningStrike(null, boneX, boneY,
+                        now + 180L + strikeIndex++ * 95L, random.nextFloat() * 10000f, 1));
+            }
+            if (mouseX >= 0f) {
+                lightningStrikes.add(new LightningStrike(null, mouseX, mouseY,
+                        now + 180L + strikeIndex * 95L, random.nextFloat() * 10000f, 2));
             }
             addPopup(playerX, playerY - .06f, "LIGHTNING STRIKE!", Color.rgb(120, 220, 255));
         } else if (type == POWER_INFERNO) {
@@ -8679,13 +8780,19 @@ public class ArcadeView extends View {
         final Enemy target;
         final float targetX, targetY, seed;
         final long impactAt;
+        final int bonusType; // 0 = enemy, 1 = flying bone, 2 = flying mouse
         boolean resolved;
         LightningStrike(Enemy target, long impactAt, float seed) {
+            this(target, target.x, target.y, impactAt, seed, 0);
+        }
+        LightningStrike(Enemy target, float targetX, float targetY, long impactAt,
+                        float seed, int bonusType) {
             this.target = target;
-            this.targetX = target.x;
-            this.targetY = target.y;
+            this.targetX = targetX;
+            this.targetY = targetY;
             this.impactAt = impactAt;
             this.seed = seed;
+            this.bonusType = bonusType;
         }
     }
 
