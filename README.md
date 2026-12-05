@@ -1,90 +1,89 @@
-<div align="center">
-
-<img src="images/Banner.jpg" alt="Charlie's Arcade banner" width="100%">
+<p align="center">
+  <img src="images/Banner.jpg" alt="Charlie's Arcade banner" width="100%">
+</p>
 
 # Charlie's Arcade
 
-### A space-themed arcade adventure starring Charlie the cat
+A colourful, offline arcade shooter starring Charlie the cat. Take on waves of dog-themed invaders, collect power-ups, face powerful Alpha Hound bosses and try to earn a place in the high-score table.
 
-[Download APK](https://github.com/Stremiouser666/Charlie-s-Arcade/releases/download/v1.0.0/Charlie.s.Arcade.1.0.0.apk) · [Source Code](https://github.com/Stremiouser666/Charlie-s-Arcade)
+Designed for Android TV and Amazon Fire TV, with gameplay drawn using Android's Canvas.
 
-</div>
+## Screenshots
 
----
+Click either screenshot to open the original full-size image.
 
-## 🎮 About the Game
+[![Charlie's Arcade title screen](https://raw.githubusercontent.com/Stremiouser666/Charlie-s-Arcade/main/images/Title%20Screen.png)](https://raw.githubusercontent.com/Stremiouser666/Charlie-s-Arcade/main/images/Title%20Screen.png)
 
-Charlie takes on waves of dog-themed invaders in this lightweight, offline arcade game, featuring classic arcade-style action and a space-galaxy atmosphere.
+[![Bosses and collectables](https://raw.githubusercontent.com/Stremiouser666/Charlie-s-Arcade/main/images/bosses%20and%20Collectables.png)](https://raw.githubusercontent.com/Stremiouser666/Charlie-s-Arcade/main/images/bosses%20and%20Collectables.png)
 
-<img src="images/Title%20Screen.png" alt="Charlie's Arcade title screen" width="100%">
+## Game features
 
-## 🕹️ Controls
+- Charlie the cat battles waves of dog-themed enemies.
+- Easy, Medium and Hard difficulty settings.
+- Multiple enemy formations and movement patterns.
+- Special challenge waves and Alpha Hound boss battles.
+- Cat-themed weapons, shields, power-ups and collectable bonuses.
+- Score tracking, saved high score and Top 10 leaderboard.
+- Arcade sound effects and a mute option.
+- Offline gameplay — no internet connection required.
+- Full-screen landscape presentation, designed for a TV screen.
 
-Charlie’s Arcade can be played using a TV remote or a keyboard.
+## Controls
 
-| Action | TV Remote | Keyboard |
-|---|---|---|
-| Move Charlie | D-pad Left / Right | Left / Right Arrow |
-| Fire | OK / Select | Enter / Space |
-| Exit the game | Back | — |
-| Restart after Game Over | OK / Select | Enter |
+The game can be played with a TV remote or a keyboard.
 
-*Keyboard controls are provided for compatible keyboards. The Back action is for the TV remote.*
+| Action | Control |
+|---|---|
+| Move Charlie | D-pad Left / Right or keyboard Left / Right arrows |
+| Fire | Remote OK / Select, Enter or Space |
+| Select menu options | D-pad Up / Down, then OK / Select |
+| Pause during a game | Back, Menu or Play/Pause |
+| Select a stored special weapon | D-pad Down, then Left / Right to choose and OK to confirm |
+| Resume or choose a pause-menu option | D-pad navigation and OK / Select |
 
-## ⬇️ Download & Install
+The controls shown above describe the game's current input handling. Some buttons have different functions on the title, difficulty, pause and gameplay screens.
 
-**Charlie’s Arcade v1.0.0**
+## Download and install
 
-- **APK size:** 430.75 KB
-- **Downloader app code:** `3108722`
+**Ready-to-install APK — version 1.0.0**
 
-<div align="center">
+[Download Charlie's Arcade 1.0.0](https://github.com/Stremiouser666/Charlie-s-Arcade/releases/download/v1.0.0/Charlie.s.Arcade.1.0.0.apk)
 
-### [⬇️ Download Charlie's Arcade APK](https://github.com/Stremiouser666/Charlie-s-Arcade/releases/download/v1.0.0/Charlie.s.Arcade.1.0.0.apk)
+- File: `Charlie.s.Arcade.1.0.0.apk`
+- Size: 430.75 KB
+- Downloader app code: **3108722**
 
-</div>
+### Install on Amazon Fire TV
 
-Or enter **3108722** in the Downloader app on your Fire TV.
+1. Install and open the Downloader app on your Fire TV.
+2. Enter Downloader code **3108722**, or use the direct APK link above.
+3. Download the APK.
+4. If Fire TV asks, allow installation from unknown sources for the Downloader app.
+5. Install Charlie's Arcade and launch it.
 
-## 📺 Compatibility
+The names and locations of installation settings can vary between Fire TV versions.
 
-- **Minimum requirement:** Android 9 (API 28) or later.
-- Designed for Android TV and Amazon Fire TV devices.
-- **Tested on Amazon Fire TV devices running Fire OS 7.**
-- Compatibility with other Android TV devices and later Fire OS versions has not yet been confirmed.
+On other Android TV devices, the installation process depends on the manufacturer, model and Android version. The Fire TV steps above may not apply exactly.
 
-## 📥 Installation Instructions
+## Compatibility
 
-### Amazon Fire TV
+- Requires Android 9 (API 28) or later.
+- Designed for Android TV and Amazon Fire TV.
+- Tested on Amazon Fire TV devices running Fire OS 7.
+- Other Android TV devices and later Fire OS versions have not been confirmed.
 
-1. Install and open the **Downloader** app.
-2. Enter code **3108722**, or use the direct APK download link above.
-3. Download the APK file.
-4. If prompted, allow installation from unknown sources for the app you're using to install the APK.
-5. Select **Install**, then open Charlie’s Arcade.
+## Build from source (optional)
 
-### Other Android TV devices
+Charlie's Arcade source code is available in this repository. If you would prefer to compile the game yourself, you can use [CodeAssist – Android IDE](https://play.google.com/store/apps/details?id=com.tyron.code) to open the Android project and build an APK on your Android device.
 
-Installation steps and security settings vary between manufacturers, models and Android TV versions. The Fire TV instructions above may not apply to your device.
+The project is written in Java and uses Android Views and Canvas for the game display.
 
-## 💻 Source Code
+## Source code
 
-Charlie’s Arcade source code is hosted publicly on GitHub.
+The complete project source is hosted publicly on GitHub:
 
-- **Language:** Java
-- **Graphics and gameplay:** Drawn using Android's Canvas.
-- **Repository:** [github.com/Stremiouser666/Charlie-s-Arcade](https://github.com/Stremiouser666/Charlie-s-Arcade)
+[Charlie's Arcade – GitHub repository](https://github.com/Stremiouser666/Charlie-s-Arcade)
 
-You can browse the project files and follow development in the GitHub repository.
+## Credits
 
-## 🐾 Credits
-
-Created by **Mark (Mook)**, inspired by **Charlie**.
-
----
-
-<div align="center">
-
-**Thanks for playing Charlie's Arcade!**
-
-</div>
+Created by Mark (Mook), inspired by Charlie.
