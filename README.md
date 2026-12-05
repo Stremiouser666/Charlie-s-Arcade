@@ -1,43 +1,90 @@
+<div align="center">
+
+<img src="images/Banner.jpg" alt="Charlie's Arcade banner" width="100%">
+
 # Charlie's Arcade
 
-A lightweight, offline Android Java arcade game for the Zeus Browser Easter egg and Fire TV testing.
+### A space-themed arcade adventure starring Charlie the cat
 
-## Controls
-- D-pad Left / Right: move Charlie
-- OK / Enter / Space: fire
-- Back: exit the arcade Activity
-- OK after Game Over: restart
+[Download APK](https://github.com/Stremiouser666/Charlie-s-Arcade/releases/download/v1.0.0/Charlie.s.Arcade.1.0.0.apk) · [Source Code](https://github.com/Stremiouser666/Charlie-s-Arcade)
 
-## Existing game features retained
-- Charlie the cat fighting dog-themed invaders
-- Landscape, fullscreen Canvas-drawn arcade presentation
-- Easy / Medium / Hard difficulty selection
-- Enemy formations and movement patterns, including dive bombers
-- Alpha Hound boss variants and later dual-boss encounters
-- Cat-themed shields, yarn overcharge, bonus bones, bonus mouse and parachute-cat rewards
-- Score, high score and saved Top-10 leaderboard
-- Sound effects and mute setting
-- No internet permission, network dependency, game engine or large external art/audio assets
+</div>
 
-## Improvements in this update
-- Starting lives are now Easy: 5, Medium: 4, Hard: 3.
-- All difficulties have a gentler opening across the first three waves. Enemy movement, descent and incoming shots build up gradually rather than starting at full pace.
-- Every fourth non-boss wave is a special **Kennel Riot** challenge using the dive-bomber movement pattern.
-- Battlefield colours subtly change as the player reaches later five-wave sectors.
-- Alpha Hound bosses have a lightweight animated neon halo, combining the existing cartoon style with the requested neon arcade look.
-- Three cheat sequences are available during gameplay. Only one cheat can be activated per wave:
-  - Extra lives: Up, Up, Down, Down, Left, Right
-  - Cat shield: Left, Right, Left, Right
-  - Yarn overcharge: Down, Up, Down, Up
+---
 
-## Open in CodeAssist
-Open this folder as an Android/Gradle project. It uses Java, Android Views and minSdk 28.
-The app is standalone for testing. For Zeus integration, move `ArcadeView.java` and `ArcadeActivity.java`
-into the matching Zeus package/module, then launch `ArcadeActivity` from the About-screen Easter egg.
-Keep it isolated from browser/WebView code.
+## 🎮 About the Game
 
-## Testing notes
-The source was updated while retaining the existing Activity and D-pad control handling. This environment does not have the Android SDK / Gradle build setup needed to produce and verify a Fire TV APK. Please open the project in CodeAssist, build it, and test the first three waves on the JVC Fire TV before treating this update as final.
+Charlie takes on waves of dog-themed invaders in this lightweight, offline arcade game, featuring classic arcade-style action and a space-galaxy atmosphere.
 
-## Next upgrade work
-The broader agreed direction also includes further dog enemy types and personalities, more special-wave variants, additional weapon and reward types, unlockable secrets/cat appearances, a recurring rival, and more elaborate boss/challenge presentation. Those are best added in controlled follow-up stages after this balance and control update has been tested on the TV, so existing gameplay is not accidentally damaged.
+<img src="images/Title%20Screen.png" alt="Charlie's Arcade title screen" width="100%">
+
+## 🕹️ Controls
+
+Charlie’s Arcade can be played using a TV remote or a keyboard.
+
+| Action | TV Remote | Keyboard |
+|---|---|---|
+| Move Charlie | D-pad Left / Right | Left / Right Arrow |
+| Fire | OK / Select | Enter / Space |
+| Exit the game | Back | — |
+| Restart after Game Over | OK / Select | Enter |
+
+*Keyboard controls are provided for compatible keyboards. The Back action is for the TV remote.*
+
+## ⬇️ Download & Install
+
+**Charlie’s Arcade v1.0.0**
+
+- **APK size:** 430.75 KB
+- **Downloader app code:** `3108722`
+
+<div align="center">
+
+### [⬇️ Download Charlie's Arcade APK](https://github.com/Stremiouser666/Charlie-s-Arcade/releases/download/v1.0.0/Charlie.s.Arcade.1.0.0.apk)
+
+</div>
+
+Or enter **3108722** in the Downloader app on your Fire TV.
+
+## 📺 Compatibility
+
+- **Minimum requirement:** Android 9 (API 28) or later.
+- Designed for Android TV and Amazon Fire TV devices.
+- **Tested on Amazon Fire TV devices running Fire OS 7.**
+- Compatibility with other Android TV devices and later Fire OS versions has not yet been confirmed.
+
+## 📥 Installation Instructions
+
+### Amazon Fire TV
+
+1. Install and open the **Downloader** app.
+2. Enter code **3108722**, or use the direct APK download link above.
+3. Download the APK file.
+4. If prompted, allow installation from unknown sources for the app you're using to install the APK.
+5. Select **Install**, then open Charlie’s Arcade.
+
+### Other Android TV devices
+
+Installation steps and security settings vary between manufacturers, models and Android TV versions. The Fire TV instructions above may not apply to your device.
+
+## 💻 Source Code
+
+Charlie’s Arcade source code is hosted publicly on GitHub.
+
+- **Language:** Java
+- **Graphics and gameplay:** Drawn using Android's Canvas.
+- **Repository:** [github.com/Stremiouser666/Charlie-s-Arcade](https://github.com/Stremiouser666/Charlie-s-Arcade)
+
+You can browse the project files and follow development in the GitHub repository.
+
+## 🐾 Credits
+
+Created by **Mark (Mook)**, inspired by **Charlie**.
+
+---
+
+<div align="center">
+
+**Thanks for playing Charlie's Arcade!**
+
+</div>
