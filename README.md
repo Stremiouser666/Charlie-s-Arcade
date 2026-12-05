@@ -50,7 +50,7 @@ The controls shown above describe the game's current input handling. Some button
 [Download Charlie's Arcade 1.0.0](https://github.com/Stremiouser666/Charlie-s-Arcade/releases/download/v1.0.0/Charlie.s.Arcade.1.0.0.apk)
 
 - File: `Charlie.s.Arcade.1.0.0.apk`
-- Size: 430.75 KB
+- Size: 4MB
 - Downloader app code: **3108722**
 
 ### Install on Amazon Fire TV
